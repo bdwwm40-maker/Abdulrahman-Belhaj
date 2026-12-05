@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اليوم العالمي للتطوع — تصميم ورق مقصوص</title>
+<style>
+  @font-face { font-family: "Lalezar"; src: url(assets/Lalezar.ttf) format("truetype"); }
+  @font-face { font-family: "Tajawal"; font-weight: 500; src: url(assets/Tajawal-500.ttf) format("truetype"); }
+  @font-face { font-family: "Tajawal"; font-weight: 800; src: url(assets/Tajawal-800.ttf) format("truetype"); }
+
+  :root {
+    --navy: #0d1f5c;
+    --royal: #1f3fb8;
+    --orange: #f39a2e;
+    --red: #e8473c;
+    --green: #6fbf73;
+    --paper: #f5efe3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #10131c; overflow: hidden; }
+  body { display: grid; place-items: center; }
+
+  #stage {
+    position: relative; width: 1080px; height: 1350px; overflow: hidden;
+    background: var(--paper); transform-origin: center center;
+    font-family: "Tajawal", sans-serif;
+  }
+  body.render #stage { transform: none !important; }
+  body.render { background: var(--paper); place-items: start; }
+
+  .layer { position: absolute; left: -40px; width: 1160px; height: 1350px; will-change: transform; }
+  .layer svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .layer.top { top: 0; filter: drop-shadow(0 7px 7px rgba(10, 20, 60, .38)); }
+  .layer.bot { top: 0; filter: drop-shadow(0 -6px 7px rgba(10, 20, 60, .32)); }
+
+  /* Title */
+  .title { position: absolute; top: 46px; left: 0; right: 0; text-align: center; z-index: 30; color: #fff; font-family: "Lalezar"; line-height: 1; }
+  .title .w { display: inline-block; will-change: transform; }
+  .title .l1 { font-size: 88px; }
+  .title .l2 { font-size: 150px; margin-top: 8px; }
+  .cut { text-shadow: 0 2px 0 #dcd6ca, 5px 6px 0 var(--orange), 8px 13px 14px rgba(0,0,0,.45); }
+
+  /* Date badge */
+  .badge { position: absolute; left: 52px; top: 52px; width: 170px; height: 170px; z-index: 31; will-change: transform; }
+  .badge svg { display: block; overflow: visible; filter: drop-shadow(0 6px 6px rgba(0,0,0,.4)); }
+
+  /* Photo card */
+  .card-wrap { position: absolute; left: 82px; top: 370px; width: 916px; height: 690px; z-index: 20; perspective: 1600px; }
+  .card {
+    position: absolute; inset: 0; background: #fffdf8; padding: 16px;
+    transform-origin: 50% 0%; will-change: transform;
+    filter: drop-shadow(0 16px 18px rgba(10,20,60,.42));
+  }
+  .photo { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; will-change: transform; }
+  .photo .sheen { position: absolute; inset: -20%; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.45) 50%, transparent 60%); will-change: transform; mix-blend-mode: soft-light; }
+  .tape { position: absolute; width: 150px; height: 44px; background: rgba(243, 226, 180, .82); z-index: 22; box-shadow: 0 2px 4px rgba(0,0,0,.15); will-change: transform, opacity; }
+
+  /* hearts / confetti */
+  .deco { position: absolute; z-index: 25; will-change: transform; }
+  .deco svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 5px rgba(0,0,0,.35)); }
+
+  /* Tagline */
+  .tag { position: absolute; left: 0; right: 0; text-align: center; z-index: 30; color: #fff; will-change: transform, opacity; }
+  .tag1 { top: 1132px; font-family: "Lalezar"; font-size: 78px; line-height: 1; }
+  .tag2 { top: 1226px; font-family: "Tajawal"; font-weight: 800; font-size: 34px; color: #ffe2b8; }
+  .tag3 { top: 1292px; font-family: "Tajawal"; font-weight: 500; font-size: 22px; color: #9fb8ff; letter-spacing: .3px; }
+
+  .grain { position: absolute; inset: 0; z-index: 100; pointer-events: none; mix-blend-mode: multiply; opacity: .22; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="layers"></div>
+
+  <div class="title">
+    <div class="l1"><span class="w cut" data-i="0">اليوم</span> <span class="w cut" data-i="1">العالمي</span></div>
+    <div class="l2"><span class="w cut" data-i="2">للتطوع</span></div>
+  </div>
+
+  <div class="badge" id="badge">
+    <svg viewBox="-100 -100 200 200" width="170" height="170">
+      <path id="rosette" fill="#f39a2e"/><circle r="72" fill="#fff6e6"/>
+      <path transform="translate(0,-18) scale(.95)" d="M22,-30 H-12 L-16,-2 C-2,-10 24,-8 24,14 C24,36 -6,40 -22,28" fill="none" stroke="#0d1f5c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="0" y="52" text-anchor="middle" font-family="Tajawal" font-weight="800" font-size="27" fill="#0d1f5c">ديسمبر</text>
+    </svg>
+  </div>
+
+  <div class="card-wrap">
+    <div class="card" id="card">
+      <div class="photo"><img id="photo" src="assets/team.jpg" alt="فريق المتطوعين"><div class="sheen" id="sheen"></div></div>
+    </div>
+  </div>
+  <div class="tape" id="tape1" style="left:60px; top:352px;"></div>
+  <div class="tape" id="tape2" style="left:870px; top:352px;"></div>
+
+  <div id="decos"></div>
+
+  <div class="tag tag1 cut" id="tag1">عطاؤكم يصنع الفرق</div>
+  <div class="tag tag2" id="tag2">شكراً لكل يدٍ تمتدّ بالخير</div>
+  <div class="tag tag3" id="tag3">إيثار وعطاء · الوكالة الوطنية للجهود التطوعية للشباب</div>
+
+  <svg class="grain" width="1080" height="1350">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .9 0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)"/>
+  </svg>
+</div>
+
+<script>
+const W = 1160, H = 1350;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, s, d) => clamp((t - s) / d);
+const outCubic = x => 1 - Math.pow(1 - x, 3);
+const outBack = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const outElastic = x => x === 0 ? 0 : x === 1 ? 1 : Math.pow(2, -10 * x) * Math.sin((x * 10 - .75) * (2 * Math.PI / 3)) + 1;
+
+function waveY(x, base, amp, seed) {
+  return base + amp * (Math.sin(x * 0.0062 + seed) + 0.55 * Math.sin(x * 0.0141 + seed * 2.3) + 0.25 * Math.sin(x * 0.031 + seed * 4.1));
+}
+function wavePath(base, amp, seed, fromTop) {
+  const pts = [];
+  for (let x = W; x >= 0; x -= 8) pts.push(`${x},${waveY(x, base, amp, seed).toFixed(1)}`);
+  return fromTop ? `M0,-200 L${W},-200 L${pts.join(" L")} Z` : `M0,${H + 200} L${W},${H + 200} L${pts.join(" L")} Z`;
+}
+
+// back -> front
+const topLayers = [
+  { c: "#c9dbff", base: 470, amp: 16, s: 1.2 },
+  { c: "#93b7fb", base: 425, amp: 18, s: 2.7 },
+  { c: "#5f8ff0", base: 385, amp: 17, s: 4.1 },
+  { c: "#2f5fd6", base: 350, amp: 16, s: 5.6 },
+  { c: "#f39a2e", base: 322, amp: 13, s: 0.4 },
+  { c: "#0d1f5c", base: 305, amp: 14, s: 0.9 },
+];
+const botLayers = [
+  { c: "#cfe9cf", base: 990, amp: 18, s: 3.3 },
+  { c: "#8fd08f", base: 1030, amp: 17, s: 1.9 },
+  { c: "#5f8ff0", base: 1062, amp: 16, s: 6.2 },
+  { c: "#1f3fb8", base: 1088, amp: 15, s: 2.2 },
+  { c: "#f39a2e", base: 1106, amp: 12, s: 4.8 },
+  { c: "#0d1f5c", base: 1120, amp: 13, s: 5.1 },
+];
+
+const layersEl = document.getElementById("layers");
+const layerNodes = [];
+function addLayer(def, i, fromTop) {
+  const d = document.createElement("div");
+  d.className = "layer " + (fromTop ? "top" : "bot");
+  d.style.zIndex = fromTop ? 2 + i : 2 + i;
+  d.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${wavePath(def.base, def.amp, def.s, fromTop)}" fill="${def.c}"/></svg>`;
+  layersEl.appendChild(d);
+  layerNodes.push({ el: d, i, fromTop, def });
+}
+topLayers.forEach((l, i) => addLayer(l, i, true));
+botLayers.forEach((l, i) => addLayer(l, i, false));
+
+// rosette badge
+(() => {
+  const n = 18, pts = [];
+  for (let k = 0; k <= n * 8; k++) {
+    const a = (k / (n * 8)) * Math.PI * 2;
+    const r = 88 + 9 * Math.cos(a * n);
+    pts.push(`${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`);
+  }
+  document.getElementById("rosette").setAttribute("d", "M" + pts.join(" L") + "Z");
+})();
+
+// deckled card edge
+(() => {
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const p = [], step = 2.2, j = 0.35;
+  for (let x = 0; x <= 100; x += step) p.push(`${x}% ${rnd() * j}%`);
+  for (let y = 0; y <= 100; y += step * 1.3) p.push(`${100 - rnd() * j}% ${y}%`);
+  for (let x = 100; x >= 0; x -= step) p.push(`${x}% ${100 - rnd() * j}%`);
+  for (let y = 100; y >= 0; y -= step * 1.3) p.push(`${rnd() * j}% ${y}%`);
+  document.getElementById("card").style.clipPath = `polygon(${p.join(",")})`;
+})();
+
+// decorations: hearts + confetti
+const heart = c => `<svg viewBox="-50 -48 100 92"><path d="M0,40 C-38,14 -50,-4 -50,-20 C-50,-38 -36,-48 -22,-48 C-11,-48 -4,-41 0,-33 C4,-41 11,-48 22,-48 C36,-48 50,-38 50,-20 C50,-4 38,14 0,40Z" fill="${c}"/><path d="M-30,-30 C-36,-24 -36,-14 -32,-8" stroke="rgba(255,255,255,.55)" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
+const leaf = c => `<svg viewBox="-50 -50 100 100"><path d="M0,-46 C30,-30 34,10 0,46 C-34,10 -30,-30 0,-46Z" fill="${c}"/><path d="M0,-34 L0,40" stroke="rgba(0,0,0,.18)" stroke-width="4"/></svg>`;
+const star = c => `<svg viewBox="-50 -50 100 100"><path d="M0,-46 L13,-14 47,-12 20,9 29,43 0,24 -29,43 -20,9 -47,-12 -13,-14Z" fill="${c}"/></svg>`;
+const decoDefs = [
+  { html: heart("#e8473c"), x: 900, y: 300, s: 120, r: 14, t0: 2.0 },
+  { html: heart("#f39a2e"), x: 990, y: 410, s: 64, r: -10, t0: 2.2 },
+  { html: heart("#e8473c"), x: 40, y: 980, s: 96, r: -16, t0: 2.4 },
+  { html: leaf("#6fbf73"), x: 120, y: 1030, s: 70, r: 40, t0: 2.55 },
+  { html: leaf("#3f9b5b"), x: 960, y: 1015, s: 66, r: -35, t0: 2.65 },
+  { html: star("#ffd36b"), x: 255, y: 70, s: 40, r: 10, t0: 2.3 },
+  { html: star("#ffffff"), x: 830, y: 205, s: 30, r: -15, t0: 2.45 },
+  { html: star("#ffd36b"), x: 940, y: 90, s: 46, r: 20, t0: 2.6 },
+  { html: star("#ffffff"), x: 175, y: 255, s: 26, r: 0, t0: 2.7 },
+];
+const decosEl = document.getElementById("decos");
+const decoNodes = decoDefs.map((d, k) => {
+  const e = document.createElement("div");
+  e.className = "deco";
+  Object.assign(e.style, { left: d.x + "px", top: d.y + "px", width: d.s + "px", height: d.s + "px" });
+  e.innerHTML = d.html; decosEl.appendChild(e);
+  return { e, d, k };
+});
+
+const $ = id => document.getElementById(id);
+const words = [...document.querySelectorAll(".title .w")];
+
+function setTime(t) {
+  // paper layers slide in, then breathe
+  for (const n of layerNodes) {
+    const delay = (n.fromTop ? 0.0 : 0.15) + n.i * 0.11;
+    const p = outCubic(prog(t, delay, 0.9));
+    const dist = n.fromTop ? -(n.def.base + 80) : (H - n.def.base + 80);
+    const bx = Math.sin(t * 0.7 + n.i * 1.3 + (n.fromTop ? 0 : 2)) * (6 + n.i);
+    const by = Math.sin(t * 0.9 + n.i * 0.8) * 3;
+    n.el.style.transform = `translate(${bx}px, ${dist * (1 - p) + by}px)`;
+  }
+
+  // photo card unfolds
+  const cp = prog(t, 0.9, 1.0);
+  const rot = (1 - outBack(cp)) * -95;
+  const cardIdle = Math.sin(t * 0.8) * 0.4;
+  $("card").style.transform = `rotateX(${rot}deg) rotate(${-1.6 + cardIdle}deg)`;
+  $("card").style.opacity = cp > 0 ? 1 : 0;
+  const kb = 1.14 - 0.12 * outCubic(prog(t, 1.0, 9));
+  $("photo").style.transform = `scale(${kb}) translateX(${Math.sin(t * 0.25) * -8}px)`;
+  const sh = prog(t, 2.0, 1.4);
+  $("sheen").style.transform = `translateX(${-120 + 240 * sh}%)`;
+
+  // tape
+  [["tape1", -14, 1.85], ["tape2", 12, 1.95]].forEach(([id, r, s]) => {
+    const p = outBack(prog(t, s, 0.4));
+    $(id).style.opacity = clamp(p * 2);
+    $(id).style.transform = `rotate(${r}deg) scale(${0.3 + 0.7 * p})`;
+  });
+
+  // title words drop like paper
+  words.forEach((w, i) => {
+    const p = prog(t, 1.35 + i * 0.18, 0.8);
+    const e = outElastic(p);
+    const idle = Math.sin(t * 1.4 + i) * 2;
+    w.style.transform = `translateY(${(1 - e) * -260 + idle}px) rotate(${(1 - outCubic(p)) * (i % 2 ? 12 : -12)}deg)`;
+    w.style.opacity = p > 0 ? 1 : 0;
+  });
+
+  // badge spins in
+  const bp = prog(t, 2.0, 0.9);
+  $("badge").style.transform = `scale(${outBack(bp)}) rotate(${(1 - outCubic(bp)) * -200 + Math.sin(t * 1.1) * 4}deg)`;
+
+  // decorations pop & float
+  for (const n of decoNodes) {
+    const p = prog(t, n.d.t0, 0.6);
+    const s = outBack(p);
+    const fy = Math.sin(t * 1.3 + n.k * 1.7) * 7;
+    const fr = Math.sin(t * 0.9 + n.k) * 6;
+    n.e.style.transform = `translateY(${fy}px) rotate(${n.d.r + fr}deg) scale(${s})`;
+  }
+
+  // taglines rise
+  [["tag1", 2.6, 60], ["tag2", 2.85, 40], ["tag3", 3.05, 30]].forEach(([id, s, d]) => {
+    const p = outBack(prog(t, s, 0.7));
+    $(id).style.opacity = clamp(prog(t, s, 0.35));
+    $(id).style.transform = `translateY(${(1 - p) * d}px)`;
+  });
+}
+window.setTime = setTime;
+
+function fit() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1350);
+  $("stage").style.transform = `scale(${s})`;
+}
+const renderMode = new URLSearchParams(location.search).has("render");
+if (renderMode) {
+  document.body.classList.add("render");
+  setTime(0);
+} else {
+  fit(); addEventListener("resize", fit);
+  const LOOP = 10;
+  let start = null;
+  document.fonts.ready.then(() => {
+    const tick = now => {
+      if (start === null) start = now;
+      setTime(((now - start) / 1000) % LOOP);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+</script>
+</body>
+</html>
