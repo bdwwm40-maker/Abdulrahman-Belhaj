@@ -305,6 +305,7 @@ const en: Dictionary = {
     fulltextHint: "Results from inside the text of indexed books and lectures.",
     signInForFulltext: "Searching inside lectures and books is available after signing in.",
     matchesInDoc: "{n} matching passages",
+    foundElsewhere: "But there are results in:",
     onPage: "Page {n}",
     resultsFor: "Results for “{q}”",
     enterQuery: "Type one or more words to begin.",

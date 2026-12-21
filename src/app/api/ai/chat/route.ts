@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
 
   // Scope: a course, or one library resource.
   let scopeNote: string | undefined;
-  let scopedDocs: Parameters<typeof leadingChunks>[0] = [];
+  const scopedDocs: Parameters<typeof leadingChunks>[0] = [];
   if (body.courseId) {
     const { data: course } = await supabase.from("courses").select("code, name_ar, name_en").eq("id", body.courseId).maybeSingle();
     if (course) scopeNote = `The user is studying the course ${course.code} – ${course.name_ar}${course.name_en ? ` (${course.name_en})` : ""}. Prefer that course's materials.`;

@@ -303,6 +303,7 @@ const ar = {
     fulltextHint: "نتائج من داخل نصوص الكتب والمحاضرات المفهرسة.",
     signInForFulltext: "البحث داخل نصوص المحاضرات والكتب متاح بعد تسجيل الدخول.",
     matchesInDoc: "{n} مقطع مطابق",
+    foundElsewhere: "لكن توجد نتائج في:",
     onPage: "صفحة {n}",
     resultsFor: "نتائج البحث عن «{q}»",
     enterQuery: "اكتب كلمة أو أكثر للبدء.",

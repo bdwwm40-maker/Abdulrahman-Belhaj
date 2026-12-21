@@ -10,6 +10,13 @@ import { Alert, Badge, StatCard } from "@/components/ui/misc";
 
 export const metadata: Metadata = { title: "AI usage" };
 
+/** The last `n` calendar days in Libya, oldest first, as YYYY-MM-DD. */
+function lastDays(n: number): string[] {
+  const fmtDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Tripoli" });
+  const now = Date.now();
+  return Array.from({ length: n }, (_, i) => fmtDay.format(new Date(now - (n - 1 - i) * 86_400_000)));
+}
+
 export default async function AiUsagePage() {
   await requireRole(["admin"], "/dashboard/ai");
   const { t, locale } = await getI18n();
@@ -18,11 +25,9 @@ export default async function AiUsagePage() {
   const [dailyRes, recentRes] = await Promise.all([supabase.rpc("ai_usage_daily", { p_days: 30 }), supabase.rpc("ai_usage_recent", { p_limit: 50 })]);
   // A continuous 30-day window (Libya calendar days) so the chart keeps its scale on quiet days.
   const byDay = new Map((dailyRes.data ?? []).map((d) => [String(d.day), d]));
-  const fmtDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Tripoli" });
-  const daily = Array.from({ length: 30 }, (_, i) => {
-    const day = fmtDay.format(new Date(Date.now() - (29 - i) * 86_400_000));
-    return byDay.get(day) ?? { day, questions: 0, users: 0, input_tokens: 0, output_tokens: 0, errors: 0, grounded: 0 };
-  });
+  const daily = lastDays(30).map(
+    (day) => byDay.get(day) ?? { day, questions: 0, users: 0, input_tokens: 0, output_tokens: 0, errors: 0, grounded: 0 },
+  );
   const recent = recentRes.data ?? [];
   const llm = llmConfig();
 

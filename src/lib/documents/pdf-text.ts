@@ -53,13 +53,15 @@ function orderRtl(items: PdfTextItem[]): PdfTextItem[] {
   return out;
 }
 
-function joinLine(items: PdfTextItem[], rtl: boolean): string {
+function joinLine(items: PdfTextItem[]): string {
   let s = "";
   for (let k = 0; k < items.length; k++) {
     const it = items[k];
     if (k > 0 && s && !/\s$/.test(s) && !/^\s/.test(it.str)) {
       const prev = items[k - 1];
-      const gap = rtl ? prev.x - (it.x + it.w) : it.x - (prev.x + prev.w);
+      // Horizontal distance between the two boxes, whichever side the next one
+      // is on: an RTL line can contain LTR runs (English terms, numbers).
+      const gap = Math.max(prev.x - (it.x + it.w), it.x - (prev.x + prev.w));
       const size = Math.max(it.h, prev.h, 1);
       if (gap > size * 0.25) s += " ";
     }
@@ -93,7 +95,7 @@ export function itemsToText(items: PdfTextItem[]): string {
     .map((line) => {
       const text = line.map((i) => i.str).join("");
       const rtl = count(RTL_GLOBAL, text) > count(LTR_GLOBAL, text);
-      return joinLine(rtl ? orderRtl(line) : line, rtl).normalize("NFKC").replace(/[ \u00a0]{2,}/g, " ").trim();
+      return joinLine(rtl ? orderRtl(line) : line).normalize("NFKC").replace(/[ \u00a0]{2,}/g, " ").trim();
     })
     .filter(Boolean)
     .join("\n");

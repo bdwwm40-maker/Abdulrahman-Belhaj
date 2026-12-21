@@ -37,7 +37,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const lim = (x: Tab) => (x === tab ? PAGE_SIZE : 1);
   const off = (x: Tab) => (x === tab ? offset : 0);
 
-  let partial = false;
   const run = async () => {
     if (!q) return null;
     const exec = (match: "and" | "or") =>
@@ -47,17 +46,15 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         user ? supabase.rpc("search_fulltext", { q, p_limit: lim("fulltext"), p_offset: off("fulltext") }) : Promise.resolve({ data: [] as never[] }),
         supabase.rpc("search_articles", { q, p_limit: lim("articles"), p_offset: off("articles") }),
       ]);
-    let [r, c, f, a] = await exec("and");
-    if (tab === "resources" && page === 1 && !r.data?.length) {
-      const fb = await supabase.rpc("search_resources", { q, p_limit: PAGE_SIZE, p_match: "or" });
-      if (fb.data?.length) {
-        r = fb;
-        partial = true;
-      }
-    }
-    return { r: r.data ?? [], c: c.data ?? [], f: f.data ?? [], a: a.data ?? [] };
+    const [all, c, f, a] = await exec("and");
+    // No resource matched every word: fall back to resources matching any word.
+    const fb = tab === "resources" && page === 1 && !all.data?.length ? await supabase.rpc("search_resources", { q, p_limit: PAGE_SIZE, p_match: "or" }) : null;
+    const partial = Boolean(fb?.data?.length);
+    const r = partial && fb ? fb : all;
+    return { r: r.data ?? [], c: c.data ?? [], f: f.data ?? [], a: a.data ?? [], partial };
   };
   const [results, categories, departments] = await Promise.all([run(), getCategories(), getDepartments()]);
+  const partial = results?.partial ?? false;
   const categoryMap = byId(categories);
   const deptMap = byId(departments);
 
@@ -69,6 +66,26 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   };
   const icons = { resources: BookOpen, courses: GraduationCap, fulltext: FileSearch, articles: Newspaper };
   const tabHref = (x: Tab) => `/search?${new URLSearchParams({ q: q ?? "", tab: x }).toString()}`;
+  // When this tab is empty, point to the tabs that did find something.
+  const elsewhere = TABS.filter((x) => x !== tab && counts[x] > 0 && (x !== "fulltext" || user));
+  const noResults = (text?: string) => (
+    <EmptyState
+      icon={SearchX}
+      title={t.common.noResults}
+      text={elsewhere.length ? t.search.foundElsewhere : text}
+      action={
+        elsewhere.length ? (
+          <div className="flex flex-wrap justify-center gap-2">
+            {elsewhere.map((x) => (
+              <LinkButton key={x} href={tabHref(x)} variant="outline" size="sm">
+                {t.search.tabs[x]} ({formatNumber(counts[x], locale)})
+              </LinkButton>
+            ))}
+          </div>
+        ) : undefined
+      }
+    />
+  );
 
   return (
     <>
@@ -118,7 +135,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     ))}
                   </div>
                 ) : (
-                  <EmptyState icon={SearchX} title={t.common.noResults} />
+                  noResults()
                 )}
               </>
             ) : null}
@@ -131,7 +148,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                   ))}
                 </div>
               ) : (
-                <EmptyState icon={SearchX} title={t.common.noResults} />
+                noResults()
               )
             ) : null}
 
@@ -167,7 +184,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                   </div>
                 </>
               ) : (
-                <EmptyState icon={SearchX} title={t.common.noResults} text={t.search.fulltextHint} />
+                noResults(t.search.fulltextHint)
               )
             ) : null}
 
@@ -179,7 +196,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                   ))}
                 </div>
               ) : (
-                <EmptyState icon={SearchX} title={t.common.noResults} />
+                noResults()
               )
             ) : null}
 

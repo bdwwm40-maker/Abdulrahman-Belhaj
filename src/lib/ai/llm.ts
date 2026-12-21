@@ -41,7 +41,7 @@ type Effort = (typeof EFFORTS)[number];
 // server-side-fallback-2026-07-01 beta.
 const FALLBACK_MODELS = ["claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"];
 
-function useFallbacks(model: string): boolean {
+function fallbacksEnabled(model: string): boolean {
   const pref = (process.env.LLM_FALLBACKS ?? "default").trim().toLowerCase();
   if (pref === "off" || pref === "none" || pref === "false") return false;
   return FALLBACK_MODELS.includes(model);
@@ -67,7 +67,7 @@ async function streamAnthropic(
   const usesAuthToken = !process.env.ANTHROPIC_API_KEY?.trim() && Boolean(process.env.ANTHROPIC_AUTH_TOKEN?.trim());
   const client = new Anthropic(usesAuthToken ? { authToken: cfg.apiKey, apiKey: null } : { apiKey: cfg.apiKey });
   const effort: Effort = (EFFORTS as readonly string[]).includes(cfg.effort) ? (cfg.effort as Effort) : "medium";
-  const fallbacks = useFallbacks(cfg.model);
+  const fallbacks = fallbacksEnabled(cfg.model);
 
   try {
     const stream = client.beta.messages.stream(

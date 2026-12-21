@@ -29,6 +29,17 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.m
 
 type Result = { page: number; hits: number; snippet: Segment[] };
 
+/** Pages of the document that contain the term (server-side full-text search). */
+async function searchDocument(documentId: string, term: string): Promise<Result[]> {
+  try {
+    const res = await fetch(`/api/documents/${documentId}/search?q=${encodeURIComponent(term)}`);
+    const json = (await res.json()) as { results?: Result[] };
+    return json.results ?? [];
+  } catch {
+    return [];
+  }
+}
+
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
@@ -60,7 +71,7 @@ export default function PdfReader({
   const [query, setQuery] = useState(initialQuery);
   const [activeQuery, setActiveQuery] = useState(initialQuery);
   const [results, setResults] = useState<Result[] | null>(null);
-  const [searching, setSearching] = useState(false);
+  const [searching, setSearching] = useState(() => initialQuery.trim().length >= 2);
   const [pageInput, setPageInput] = useState(String(initialPage));
   const viewport = useRef<HTMLDivElement>(null);
 
@@ -101,22 +112,26 @@ export default function PdfReader({
         return;
       }
       setSearching(true);
-      try {
-        const res = await fetch(`/api/documents/${documentId}/search?q=${encodeURIComponent(term)}`);
-        const json = (await res.json()) as { results?: Result[] };
-        setResults(json.results ?? []);
-      } catch {
-        setResults([]);
-      } finally {
-        setSearching(false);
-      }
+      setResults(await searchDocument(documentId, term));
+      setSearching(false);
     },
     [documentId],
   );
 
+  // Opened from a search result (?q=…): show where the term occurs right away.
   useEffect(() => {
-    if (initialQuery) void runSearch(initialQuery);
-  }, [initialQuery, runSearch]);
+    const term = initialQuery.trim();
+    if (term.length < 2) return;
+    let current = true;
+    void searchDocument(documentId, term).then((hits) => {
+      if (!current) return;
+      setResults(hits);
+      setSearching(false);
+    });
+    return () => {
+      current = false;
+    };
+  }, [documentId, initialQuery]);
 
   const terms = useMemo(() => queryTerms(activeQuery), [activeQuery]);
   const textRenderer = useCallback(

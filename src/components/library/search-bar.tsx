@@ -26,7 +26,7 @@ export function SearchBar({
   const { t } = useI18n();
   const router = useRouter();
   const [q, setQ] = useState(defaultValue);
-  const [items, setItems] = useState<Suggestion[]>([]);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [loading, setLoading] = useState(false);
@@ -35,10 +35,7 @@ export function SearchBar({
 
   useEffect(() => {
     const term = q.trim();
-    if (term.length < 2) {
-      setItems([]);
-      return;
-    }
+    if (term.length < 2) return;
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
@@ -46,7 +43,7 @@ export function SearchBar({
         const res = await fetch(`/api/search/suggest?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
         if (res.ok) {
           const data = (await res.json()) as { items: Suggestion[] };
-          setItems(data.items);
+          setSuggestions(data.items);
           setActive(-1);
         }
       } catch {
@@ -75,6 +72,8 @@ export function SearchBar({
   };
 
   const hero = size === "hero";
+  // Suggestions only apply while the box holds a real search term.
+  const items = q.trim().length >= 2 ? suggestions : [];
   const showList = open && items.length > 0;
 
   return (

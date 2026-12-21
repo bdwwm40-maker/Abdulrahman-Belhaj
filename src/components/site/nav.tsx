@@ -93,8 +93,13 @@ function UserMenu({ user }: { user: NonNullable<NavUser> }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const [shownOn, setShownOn] = useState(pathname);
+  if (shownOn !== pathname) {
+    // Navigated: close the menu (state adjusted during render, no effect needed).
+    setShownOn(pathname);
+    setOpen(false);
+  }
 
-  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
@@ -164,8 +169,12 @@ export function MobileNav({ user }: { user: NavUser }) {
   const items = useNavItems();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [shownOn, setShownOn] = useState(pathname);
+  if (shownOn !== pathname) {
+    setShownOn(pathname);
+    setOpen(false);
+  }
 
-  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
